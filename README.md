@@ -114,7 +114,7 @@ The scripts in this repository are individually licensed:
 - **WME Sharp Curve Shortcut:** MIT
 - **WME GIS Layers UI Enhancer:** GPL-3.0-only
 
-See the [MIT License](LICENSE) and the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) for the applicable terms.
+See the [MIT License](LICENSE) and the [GNU General Public License v3.0](LICENSE-GPL-3.0) for the applicable terms.
 
 Individual userscript license declarations identify the license applicable to each script.
 
