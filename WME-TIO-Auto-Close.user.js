@@ -1,7 +1,8 @@
+
 // ==UserScript==
 // @name         WME TIO Auto Close
 // @namespace    wme-tio-auto-close
-// @version      1.0.1
+// @version      1.0.2
 // @description  Close the Turn menu after selecting a turn instruction override.
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
@@ -9,7 +10,10 @@
 // @run-at       document-idle
 // @author       G_W1Z
 // @license      MIT
+// @homepageURL  https://github.com/G-W1Z/WME-Scripts
+// @supportURL   https://github.com/G-W1Z/WME-Scripts/issues
 // ==/UserScript==
+
 (() => {
   'use strict';
   const values = new Set(['CONTINUE','EXIT_LEFT','EXIT_RIGHT','KEEP_LEFT','KEEP_RIGHT','NONE','TURN_LEFT','TURN_RIGHT','UTURN']);
