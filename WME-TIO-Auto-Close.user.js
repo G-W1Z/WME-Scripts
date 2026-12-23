@@ -8,6 +8,7 @@
 // @grant        none
 // @run-at       document-idle
 // @author       G_W1Z
+// @license      MIT
 // ==/UserScript==
 (() => {
   'use strict';
