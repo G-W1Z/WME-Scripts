@@ -1,0 +1,172 @@
+// ==UserScript==
+// @name         WME Sharp Curve Shortcut
+// @namespace    vince.wme.sharp-curve-shortcut
+// @version      1.0.3
+// @description  Shift+X opens the native Sharp Curve hazard drawing tool; never places or saves an edit.
+// @match        https://www.waze.com/*editor*
+// @match        https://beta.waze.com/*editor*
+// @exclude      https://*.waze.com/editor/sdk/*
+// @exclude      https://*.waze.com/user/editor*
+// @exclude      https://*.waze.com/discuss/*
+// @grant        unsafeWindow
+// @run-at       document-start
+// @author       G_W1Z
+// @license      MIT
+// @homepageURL  https://github.com/G-W1Z/WME-Scripts
+// @supportURL   https://github.com/G-W1Z/WME-Scripts/issues
+// ==/UserScript==
+(function(){
+ 'use strict';
+ const SCRIPT='WME Sharp Curve Shortcut', ID='vince-sharp-curve-draw';
+ const MENU_ITEM='wz-menu-item,wz-menu-sub-menu,[role="menuitem"],.wz-menu-item,.wz-menu-sub-menu';
+ const BUTTON='wz-button,button,[role="button"],[aria-haspopup="menu"],[aria-haspopup="true"]';
+ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+ const curveLabels=new Set(['sharp curve','dangerous curve','add sharp curve','add new sharp curve','add dangerous curve','add new dangerous curve']);
+ const hazardLabels=new Set(['hazard','hazards','permanent hazard','permanent hazards']);
+ const createLabels=new Set(['create','create new','add','add new','add new object','draw','draw new']);
+ const parent=e=>e?.assignedSlot||e?.parentElement||e?.getRootNode?.()?.host||null;
+ function closestDeep(e,selector){const used=new Set();for(;e&&!used.has(e);e=parent(e)){used.add(e);if(e.matches?.(selector))return e;}return null;}
+ function allDeep(root,selector){
+   const out=[],seen=new Set();
+   function walk(r){if(!r||seen.has(r))return;seen.add(r);if(r.matches?.(selector))out.push(r);
+     for(const e of r.querySelectorAll?.(selector)||[])out.push(e);
+     for(const e of r.querySelectorAll?.('*')||[]){if(e.shadowRoot)walk(e.shadowRoot);}
+     if(r.shadowRoot)walk(r.shadowRoot);
+   }
+   walk(root);return [...new Set(out)];
+ }
+ function labelMatches(e,set){
+   const labels=[e.getAttribute?.('aria-label'),e.getAttribute?.('title'),e.getAttribute?.('label'),e.textContent,
+     e.shadowRoot?.querySelector?.('.label,.menu-item-label,[part="label"]')?.textContent,
+     [...(e.childNodes||[])].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '),
+     ...[...(e.children||[])].filter(n=>!n.matches?.('wz-menu,wz-menu-item,wz-menu-sub-menu,[role="menu"]')&&!n.querySelector?.('wz-menu-item,wz-menu-sub-menu,[role="menuitem"]')).map(n=>n.textContent)];
+   return labels.some(s=>set.has(normalize(s)));
+ }
+ function visible(e){
+   if(!e?.isConnected)return false;
+   const rect=e.getBoundingClientRect(),cs=getComputedStyle(e);
+   if(!rect.width||!rect.height||cs.visibility==='hidden'||cs.display==='none'||!e.getClientRects().length)return false;
+   return !closestDeep(e,'[hidden],[aria-hidden="true"],[inert]');
+ }
+ function disabled(e){return !!closestDeep(e,'[disabled],[aria-disabled="true"]')||e.disabled===true;}
+ function unique(items){const a=[...new Set(items)];return a.length===1?a[0]:null;}
+ function findMenuItem(doc,labels){
+   const found=allDeep(doc,MENU_ITEM).filter(e=>visible(e)&&!disabled(e)&&labelMatches(e,labels));
+   // Prefer Waze menu component rather than its inner role/class duplicate.
+   const hosts=found.filter(e=>e.matches('wz-menu-item,wz-menu-sub-menu'));
+   return unique(hosts.length?hosts:found);
+ }
+ function findCreate(doc){
+   const area=doc.querySelector('#drawer')||doc.querySelector('#app-head');
+   if(!area)return null;
+   const items=allDeep(area,BUTTON).filter(e=>visible(e)&&!disabled(e)&&!closestDeep(e,MENU_ITEM));
+   const plus=items.filter(e=>e.querySelector?.('.w-icon-plus')&&!closestDeep(e,'.zoom-bar-container,#overlay-buttons,#map,.olMap'));
+   const named=items.filter(e=>labelMatches(e,createLabels));
+   const containers=items.filter(e=>closestDeep(e,'[class*="menuContainer--"]')&&e.matches('[aria-haspopup="menu"],[aria-haspopup="true"]'));
+   // Never choose one of several unrelated plus/menu controls.
+   return unique(plus)||unique(named)||unique(containers);
+ }
+ function activateClick(e){
+   if(!e||!visible(e)||disabled(e))return false;
+   const face=e.shadowRoot?.querySelector?.('button:not([disabled]),[role="menuitem"],[role="button"],.wz-menu-item');
+   (face&&visible(face)&&!disabled(face)?face:e).click();return true;
+ }
+ function hover(e){
+   const face=e.shadowRoot?.querySelector?.('.wz-menu-sub-menu,button,[role="menuitem"]');
+   for(const target of [e,face].filter(Boolean)){
+     target.dispatchEvent(new MouseEvent('mouseover',{bubbles:true,composed:true}));
+     target.dispatchEvent(new MouseEvent('mouseenter',{bubbles:false,composed:true}));
+   }
+ }
+ function editingTarget(e){return !!closestDeep(e,'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="dialog"],[aria-modal="true"]');}
+ function notify(msg){console.warn('['+SCRIPT+'] '+msg);
+   const old=document.getElementById('vince-curve-shortcut-toast');old?.remove();
+   const el=document.createElement('div');el.id='vince-curve-shortcut-toast';el.setAttribute('role','status');el.textContent=msg;
+   Object.assign(el.style,{position:'fixed',bottom:'44px',left:'50%',transform:'translateX(-50%)',background:'#243747',color:'#fff',padding:'12px 16px',borderRadius:'7px',zIndex:'2147483647',maxWidth:'90vw',font:'14px system-ui',boxShadow:'0 2px 10px #0005',pointerEvents:'none'});
+   document.body.appendChild(el);setTimeout(()=>el.remove(),5000);
+ }
+ async function waitFor(get,delay=650){
+   const deadline=Date.now()+delay;do{const el=get();if(el)return el;await sleep(50);}while(Date.now()<deadline);return null;
+ }
+ function makeActivator(doc,sdk,dependencies={}){
+   const find=dependencies.findMenuItem||findMenuItem,create=dependencies.findCreate||findCreate;
+   const click=dependencies.click||activateClick,enter=dependencies.hover||hover,wait=dependencies.wait||waitFor;
+   const warn=dependencies.notify||notify, editTarget=dependencies.editingTarget||editingTarget;
+   let busy=false;
+   return async function(){
+     if(busy||editTarget(doc.activeElement))return false;busy=true;
+     try{
+       if(await sdk?.Editing?.isDrawingInProgress?.())return false;
+       if(await sdk?.Editing?.isEditingAllowed?.()===false){warn('Editing is unavailable in the current WME mode.');return false;}
+       let item=find(doc,curveLabels);
+       if(item)return click(item);
+       let hazard=find(doc,hazardLabels);
+       if(!hazard){
+         const trigger=create(doc);
+         if(!trigger){warn('Sharp Curve menu not found. Open the Create menu and press Shift+X again.');return false;}
+         enter(trigger);hazard=await wait(()=>find(doc,hazardLabels),300);
+         if(!hazard){click(trigger);hazard=await wait(()=>find(doc,hazardLabels));}
+       }
+       if(!hazard){warn('Hazard submenu not found. Open Create > Hazard and press Shift+X again.');return false;}
+       enter(hazard);item=await wait(()=>find(doc,curveLabels),350);
+       if(!item){click(hazard);item=await wait(()=>find(doc,curveLabels));}
+       if(!item){warn('Sharp Curve option unavailable. Check editing permissions and the Hazard menu.');return false;}
+       return click(item);
+     }catch(error){console.error('['+SCRIPT+']',error);warn('Could not activate Sharp Curve. Use the native Create > Hazard menu.');return false;}
+     finally{busy=false;}
+   }
+ }
+ function keyboardOverride(target, doc, run){
+   let held=false;
+   function isX(event){return event.code==='KeyX'||String(event.key).toLowerCase()==='x';}
+   function block(event){event.preventDefault();event.stopImmediatePropagation();}
+   target.addEventListener('keydown',event=>{
+     if(!isX(event)||(!held&&(!event.shiftKey||event.ctrlKey||event.altKey||event.metaKey)))return;
+     if(held){block(event);return;}
+     if(event.defaultPrevented||event.repeat||event.isComposing||doc.readyState==='loading'||
+       (event.composedPath?.()||[event.target]).some(editingTarget)||editingTarget(doc.activeElement))return;
+     held=true;block(event);void run();
+   },true);
+   // Block subsequent events from the same press, including when Shift is released first.
+   target.addEventListener('keypress',event=>{if(held&&isX(event))block(event);},true);
+   target.addEventListener('keyup',event=>{if(held&&isX(event)){block(event);held=false;}},true);
+   target.addEventListener('blur',()=>{held=false;});
+ }
+ async function getSdk(page,timeout=10000){
+   const deadline=Date.now()+timeout;
+   while(Date.now()<deadline){
+     // The page promise may exist before the SDK factory is exposed.
+     if(page.SDK_INITIALIZED){
+       const remain=Math.max(0,deadline-Date.now());
+       const ready=await Promise.race([Promise.resolve(page.SDK_INITIALIZED).then(()=>true,()=>false),sleep(remain).then(()=>false)]);
+       if(!ready)return null;
+     }
+     if(typeof page.getWmeSdk==='function'){
+       try{return await page.getWmeSdk({scriptId:ID,scriptName:SCRIPT,mode:'async'});}
+       catch(e){console.warn('['+SCRIPT+'] SDK factory unavailable yet',e);}
+     }
+     await sleep(250);
+   }
+   return null;
+ }
+ async function init(){
+   const page=typeof unsafeWindow!=='undefined'?unsafeWindow:window;
+   if(page.__vinceSharpCurveShortcut)return;
+   page.__vinceSharpCurveShortcut=true;
+   let sdk=null;
+   // The user explicitly chose to override native Shift+X. Install capture immediately,
+   // without removing or altering WME's native assignment. Other shortcuts are untouched.
+   const guard={Editing:{
+     isDrawingInProgress:()=>sdk?.Editing?.isDrawingInProgress?.(),
+     isEditingAllowed:()=>sdk?.Editing?.isEditingAllowed?.()
+   }};
+   keyboardOverride(window,document,makeActivator(document,guard));
+   console.info('['+SCRIPT+'] Shift+X override active (Narrow Bridge keyboard shortcut intercepted).');
+   if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+   try{sdk=await getSdk(page);if(sdk)console.info('['+SCRIPT+'] SDK editing guards available');}
+   catch(e){console.warn('['+SCRIPT+'] SDK unavailable; native menu shortcut remains active',e);}
+ }
+ if(typeof module==='object'&&module.exports){module.exports={makeActivator,normalize,curveLabels,hazardLabels,getSdk,keyboardOverride};return;}
+ void init();
+})();
