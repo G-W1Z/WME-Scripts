@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME TIO Auto Close
 // @namespace    wme-tio-auto-close
-// @version      1.0.0
+// @version      1.0.1
 // @description  Close the Turn menu after selecting a turn instruction override.
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
