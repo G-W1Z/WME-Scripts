@@ -11,10 +11,10 @@ A collection of lightweight userscripts for Waze Map Editor (WME), designed to i
 
 | Script | Version | Installation | Source Code | License |
 |---|---|---|---|---|
-| WME TIO Auto Close | 1.0.3 | [Greasy Fork](https://greasyfork.org/en/scripts/612617-wme-tio-auto-close) | [View Code](WME-TIO-Auto-Close.user.js) | MIT |
-| WME PUR Auto Close | 1.0.6 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
-| WME Sharp Curve Shortcut | 1.0.4 | [Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut) | [View Code](WME-Sharp-Curve-Shortcut.user.js) | MIT |
-| WME GIS Layers UI Enhancer | 1.0.2 | [Greasy Fork](https://greasyfork.org/en/scripts/612623-wme-gis-layers-ui-enhancer) | [View Code](WME-GIS-Layers-UI-Enhancer.user.js) | GPL-3.0-only |
+| WME TIO Auto Close | 1.0.4 | [Greasy Fork](https://greasyfork.org/en/scripts/612617-wme-tio-auto-close) | [View Code](WME-TIO-Auto-Close.user.js) | MIT |
+| WME PUR Auto Close | 1.0.7 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
+| WME Sharp Curve Shortcut | 1.0.5 | [Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut) | [View Code](WME-Sharp-Curve-Shortcut.user.js) | MIT |
+| WME GIS Layers UI Enhancer | 1.0.3 | [Greasy Fork](https://greasyfork.org/en/scripts/612623-wme-gis-layers-ui-enhancer) | [View Code](WME-GIS-Layers-UI-Enhancer.user.js) | GPL-3.0-only |
 
 ## 🔀 WME TIO Auto Close
 
@@ -84,7 +84,15 @@ This is a companion script, not a replacement for GIS-L.
 
 ## Updates
 
-Scripts are maintained on GitHub and synchronized with Greasy Fork. Updates are distributed through your userscript manager.
+All scripts include built-in update notifications within Waze Map Editor.
+
+- Automatically check Greasy Fork for newer versions.
+- Display dismissible notifications at the top center of WME.
+- Provide clickable update installation links.
+- Stack notifications when multiple updates are available.
+- No Waze editing or account data is transmitted.
+
+Scripts are maintained on GitHub and synchronized with Greasy Fork.
 
 ## Design Principles
 
