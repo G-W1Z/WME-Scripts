@@ -11,8 +11,8 @@ A collection of lightweight userscripts for Waze Map Editor (WME), designed to i
 
 | Script | Version | Installation | Source Code | License |
 |---|---|---|---|---|
-| WME TIO Auto Close | 1.0.2 | [Greasy Fork](https://greasyfork.org/en/scripts/612617-wme-tio-auto-close) | [View Code](WME-TIO-Auto-Close.user.js) | MIT |
-| WME PUR Auto Close | 1.0.5 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
+| WME TIO Auto Close | 1.0.3 | [Greasy Fork](https://greasyfork.org/en/scripts/612617-wme-tio-auto-close) | [View Code](WME-TIO-Auto-Close.user.js) | MIT |
+| WME PUR Auto Close | 1.0.6 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
 | WME Sharp Curve Shortcut | 1.0.4 | [Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut) | [View Code](WME-Sharp-Curve-Shortcut.user.js) | MIT |
 | WME GIS Layers UI Enhancer | 1.0.2 | [Greasy Fork](https://greasyfork.org/en/scripts/612623-wme-gis-layers-ui-enhancer) | [View Code](WME-GIS-Layers-UI-Enhancer.user.js) | GPL-3.0-only |
 
