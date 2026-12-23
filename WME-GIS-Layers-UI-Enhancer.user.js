@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME GIS Layers UI Enhancer
 // @namespace    https://waze.com/editor/gisl-ui-enhancer
-// @version      1.0.1
+// @version      1.0.2
 // @description  Put GIS-L saved layer groups and native group actions on the Layers tab.
 // @match        *://*.waze.com/*editor*
 // @exclude      *://*.waze.com/user/editor*
