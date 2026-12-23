@@ -4,6 +4,7 @@
 // @version      1.0.3
 // @description  Finish a PUR after a manually selected approval or rejection.
 // @author       G_W1Z
+// @license      MIT
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
 // @grant        none
