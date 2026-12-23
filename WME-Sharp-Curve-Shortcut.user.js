@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME Sharp Curve Shortcut
 // @namespace    vince.wme.sharp-curve-shortcut
-// @version      1.0.3
+// @version      1.0.4
 // @description  Shift+X opens the native Sharp Curve hazard drawing tool; never places or saves an edit.
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
