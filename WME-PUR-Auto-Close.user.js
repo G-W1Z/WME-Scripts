@@ -1,8 +1,7 @@
-
 // ==UserScript==
 // @name         WME PUR Auto Close
 // @namespace    G_W1Z
-// @version      1.0.5
+// @version      1.0.6
 // @description  Finish a PUR after a manually selected approval or rejection.
 // @author       G_W1Z
 // @match        https://www.waze.com/*editor*
