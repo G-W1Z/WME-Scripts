@@ -1,14 +1,18 @@
+
 // ==UserScript==
 // @name         WME PUR Auto Close
 // @namespace    G_W1Z
-// @version      1.0.4
+// @version      1.0.5
 // @description  Finish a PUR after a manually selected approval or rejection.
 // @author       G_W1Z
-// @license      MIT
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
 // @grant        none
+// @license      MIT
+// @homepageURL  https://github.com/G-W1Z/WME-Scripts
+// @supportURL   https://github.com/G-W1Z/WME-Scripts/issues
 // ==/UserScript==
+
 (() => {
  'use strict';
  const prefix = '[PUR Auto Close]';
