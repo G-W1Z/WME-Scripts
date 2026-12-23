@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME PUR Auto Close
 // @namespace    G_W1Z
-// @version      1.0.3
+// @version      1.0.4
 // @description  Finish a PUR after a manually selected approval or rejection.
 // @author       G_W1Z
 // @license      MIT
