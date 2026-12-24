@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         WME PUR Auto Close
 // @namespace    G_W1Z
-// @version      1.0.7
-// @description  Finish a PUR after a manually selected approval or rejection.
+// @version      1.0.8
+// @description  Close a PUR after manual approval or rejection without advancing to the next request.
 // @author       G_W1Z
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
@@ -24,7 +24,8 @@
    const label = e.composedPath().find(n => n instanceof Element && n.matches('label[for="approved-true"],label[for="approved-false"]'));
    if (!label) return;
    const panel = label.closest(selector);
-   if (!panel) return;
+   if (!panel || panel.getAttribute('data-window-hidden') === 'true') return;
+   if (panel.querySelector('.controls-container .status.approved, .controls-container .status.rejected')) return;
    pending = {panel, decision: label.htmlFor === 'approved-true' ? 'approved' : 'rejected', deadline: Date.now()+4000};
    console.log(prefix, 'Decision clicked:', pending.decision);
  }, true);
@@ -38,11 +39,22 @@
    if (!status || !status.classList.contains(decision)) return;
    const done=[...panel.querySelectorAll('.navigation wz-button')].find(b=>b.textContent.trim().toLowerCase()==='done');
    if (!done || done.disabled || done.hasAttribute('disabled') || done.getAttribute('aria-disabled')==='true') return;
-   const inner=done.shadowRoot?.querySelector('button');
-   if (inner?.disabled) return;
+   const doneInner=done.shadowRoot?.querySelector('button');
+   if (doneInner?.disabled) return;
+   // Done is only a readiness signal. Clicking it can advance the issue tracker.
+   // Use the native X in this PUR's draggable header instead.
+   const closes=panel.querySelectorAll('[aria-roledescription="draggable"] wz-button[aria-label="Close"]');
+   if (closes.length !== 1) return;
+   const close=closes[0];
+   if (!close.isConnected || close.closest(selector) !== panel ||
+       close.disabled || close.hasAttribute('disabled') ||
+       close.getAttribute('aria-disabled') === 'true') return;
+   const inner=close.shadowRoot?.querySelector('button');
+   if (close.shadowRoot && !inner) return;
+   if (inner?.disabled || inner?.getAttribute('aria-disabled') === 'true') return;
    pending=null;
-   (inner || done).click();
-   console.log(prefix,'Done clicked');
+   (inner || close).click();
+   console.log(prefix,'Closed PUR without clicking Done');
  },100);
  console.log(prefix,'loaded');
 })();
