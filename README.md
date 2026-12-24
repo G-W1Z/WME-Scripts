@@ -29,7 +29,7 @@ Automatically closes the Turn menu after selecting a Turn Instruction Override (
 
 ## 📍 WME PUR Auto Close
 
-Automatically closes the Place Update Request (PUR) window after manually selecting Approve or Reject.
+Automatically closes the Place Update Request (PUR) window after manually approving or rejecting a request, without advancing to the next PUR or moving the map. This allows editors to continue editing the current place.
 
 - Supports both approval and rejection.
 - Eliminates the need to manually click Done.
