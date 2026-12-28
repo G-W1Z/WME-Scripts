@@ -1,3 +1,4 @@
+
 # WME Scripts by G_W1Z
 
 A collection of lightweight userscripts for Waze Map Editor (WME), designed to improve editing efficiency, usability, and everyday workflows.
@@ -12,7 +13,7 @@ A collection of lightweight userscripts for Waze Map Editor (WME), designed to i
 | Script | Version | Installation | Source Code | License |
 |---|---|---|---|---|
 | WME TIO Auto Close | 1.0.4 | [Greasy Fork](https://greasyfork.org/en/scripts/612617-wme-tio-auto-close) | [View Code](WME-TIO-Auto-Close.user.js) | MIT |
-| WME PUR Auto Close | 1.0.7 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
+| WME PUR Auto Close | 1.0.8 | [Greasy Fork](https://greasyfork.org/en/scripts/612619-wme-pur-auto-close) | [View Code](WME-PUR-Auto-Close.user.js) | MIT |
 | WME Sharp Curve Shortcut | 1.0.6 | [Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut) | [View Code](WME-Sharp-Curve-Shortcut.user.js) | MIT |
 | WME GIS Layers UI Enhancer | 1.0.3 | [Greasy Fork](https://greasyfork.org/en/scripts/612623-wme-gis-layers-ui-enhancer) | [View Code](WME-GIS-Layers-UI-Enhancer.user.js) | GPL-3.0-only |
 
@@ -45,11 +46,13 @@ Adds a keyboard shortcut for the native Sharp Curve permanent hazard drawing too
 
 - Press **Shift+X** to activate the Sharp Curve tool.
 - Replaces the existing Narrow Bridge shortcut.
+- Activates the drawing tool without visible menu flashing.
+- Preserves normal manual menu behavior.
 - Reduces unnecessary navigation and mouse clicks.
 - Does not automatically place hazards.
 - Does not automatically save edits.
 
-[Install from Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut)
+[Install from Greasy Fork](https://greasyfork.org/en/scripts/612622-wme-sharp-curve-shortcut) | [Waze Discuss — Feedback & Support](https://www.waze.com/discuss/t/script-wme-sharp-curve-shortcut/421463)
 
 ## 🗺️ WME GIS Layers UI Enhancer
 
