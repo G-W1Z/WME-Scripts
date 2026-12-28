@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME Sharp Curve Shortcut
 // @namespace    vince.wme.sharp-curve-shortcut
-// @version      1.0.5
+// @version      1.0.6
 // @description  Shift+X opens the native Sharp Curve hazard drawing tool; never places or saves an edit.
 // @match        https://www.waze.com/*editor*
 // @match        https://beta.waze.com/*editor*
@@ -92,32 +92,77 @@
  async function waitFor(get,delay=650){
    const deadline=Date.now()+delay;do{const el=get();if(el)return el;await sleep(50);}while(Date.now()<deadline);return null;
  }
+ // Conceal the native menus without removing them from layout or changing
+ // their hit testing, visibility, focus, or event handlers.
+ function concealMenus(doc){
+   const css='wz-menu,wz-menu-item,wz-menu-sub-menu,[role="menu"],[role="menuitem"],.wz-menu-item,.wz-menu-sub-menu{opacity:0!important;}';
+   const styles=new Map();
+   let ended=false;
+   function cover(root){
+     if(!root||styles.has(root)||ended)return;
+     const style=doc.createElement('style');
+     style.textContent=css;
+     const container=root===doc?(doc.head||doc.documentElement):root;
+     if(!container)return;
+     // Only scope to the document and roots that actually contain relevant controls.
+     container.appendChild(style);styles.set(root,style);
+   }
+   function coverControl(el){
+     const seen=new Set();
+     for(let p=el;p&&!seen.has(p);p=parent(p)){
+       seen.add(p);cover(p.getRootNode?.());
+       if(p.shadowRoot)cover(p.shadowRoot);
+     }
+   }
+   function restore(){
+     if(ended)return;ended=true;
+     for(const style of styles.values())style.remove();
+     styles.clear();
+     doc.removeEventListener('pointerdown',onPointer,true);
+   }
+   function onPointer(event){if(event.isTrusted)restore();}
+   cover(doc);
+   doc.addEventListener('pointerdown',onPointer,true);
+   return {coverControl,restore};
+ }
  function makeActivator(doc,sdk,dependencies={}){
    const find=dependencies.findMenuItem||findMenuItem,create=dependencies.findCreate||findCreate;
    const click=dependencies.click||activateClick,enter=dependencies.hover||hover,wait=dependencies.wait||waitFor;
    const warn=dependencies.notify||notify, editTarget=dependencies.editingTarget||editingTarget;
+   const conceal=dependencies.conceal||concealMenus;
    let busy=false;
    return async function(){
      if(busy||editTarget(doc.activeElement))return false;busy=true;
+     let mask=null, dispatched=false;
      try{
        if(await sdk?.Editing?.isDrawingInProgress?.())return false;
        if(await sdk?.Editing?.isEditingAllowed?.()===false){warn('Editing is unavailable in the current WME mode.');return false;}
        let item=find(doc,curveLabels);
-       if(item)return click(item);
+       if(item)return click(item); // Already-open manual menu: do not hide it.
+       mask=conceal(doc);
        let hazard=find(doc,hazardLabels);
        if(!hazard){
          const trigger=create(doc);
          if(!trigger){warn('Sharp Curve menu not found. Open the Create menu and press Shift+X again.');return false;}
+         mask.coverControl(trigger);
          enter(trigger);hazard=await wait(()=>find(doc,hazardLabels),300);
          if(!hazard){click(trigger);hazard=await wait(()=>find(doc,hazardLabels));}
        }
        if(!hazard){warn('Hazard submenu not found. Open Create > Hazard and press Shift+X again.');return false;}
+       mask.coverControl(hazard);
        enter(hazard);item=await wait(()=>find(doc,curveLabels),350);
        if(!item){click(hazard);item=await wait(()=>find(doc,curveLabels));}
        if(!item){warn('Sharp Curve option unavailable. Check editing permissions and the Hazard menu.');return false;}
-       return click(item);
+       mask.coverControl(item);
+       dispatched=click(item);return dispatched;
      }catch(error){console.error('['+SCRIPT+']',error);warn('Could not activate Sharp Curve. Use the native Create > Hazard menu.');return false;}
-     finally{busy=false;}
+     finally{
+       if(mask){
+         // Let the normal native close animation settle before removing the mask.
+         try{if(dispatched)await sleep(220);}finally{mask.restore();}
+       }
+       busy=false;
+     }
    }
  }
  function keyboardOverride(target, doc, run){
@@ -125,9 +170,11 @@
    function isX(event){return event.code==='KeyX'||String(event.key).toLowerCase()==='x';}
    function block(event){event.preventDefault();event.stopImmediatePropagation();}
    target.addEventListener('keydown',event=>{
-     if(!isX(event)||(!held&&(!event.shiftKey||event.ctrlKey||event.altKey||event.metaKey)))return;
-     if(held){block(event);return;}
-     if(event.defaultPrevented||event.repeat||event.isComposing||doc.readyState==='loading'||
+     if(!isX(event))return;
+     if(event.repeat){if(held)block(event);return;}
+     held=false;
+     if(!event.shiftKey||event.ctrlKey||event.altKey||event.metaKey)return;
+     if(event.defaultPrevented||event.isComposing||doc.readyState==='loading'||
        (event.composedPath?.()||[event.target]).some(editingTarget)||editingTarget(doc.activeElement))return;
      held=true;block(event);void run();
    },true);
